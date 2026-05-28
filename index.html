@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Time Studio</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Background Elements for Premium Neon Glow -->
+    <div class="neon-blob blob-1"></div>
+    <div class="neon-blob blob-2"></div>
+    
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="logo">
+        <i data-lucide="clock" class="logo-icon"></i>
+        <span>NEON TIME</span>
+      </div>
+      <div class="header-actions">
+        <button id="noti-permission-btn" class="icon-btn tooltip" title="알림 권한 설정">
+          <i data-lucide="bell-off"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Screens Container -->
+    <main class="main-content">
+      <!-- 1. Alarms Screen -->
+      <section id="screen-alarms" class="screen active">
+        <!-- Digital & Visual Clock Center -->
+        <div class="clock-display-container">
+          <div class="visual-ring">
+            <div class="ring-pulse"></div>
+            <div class="digital-clock">
+              <span id="clock-time">00:00:00</span>
+              <span id="clock-date">2026년 05월 28일 목요일</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alarm List Section -->
+        <div class="alarm-list-header">
+          <h2>알람 목록</h2>
+          <button id="open-add-modal-btn" class="btn primary-btn">
+            <i data-lucide="plus"></i> 알람 추가
+          </button>
+        </div>
+
+        <div id="alarm-list" class="alarm-list">
+          <!-- Alarms will be dynamically rendered here -->
+          <div class="empty-state">
+            <i data-lucide="alarm-clock-off"></i>
+            <p>설정된 알람이 없습니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Timer Screen -->
+      <section id="screen-timer" class="screen">
+        <div class="timer-display-wrapper">
+          <svg class="timer-progress-svg" viewBox="0 0 100 100">
+            <circle class="bg-circle" cx="50" cy="50" r="45"></circle>
+            <circle id="timer-progress-bar" class="progress-circle" cx="50" cy="50" r="45"></circle>
+          </svg>
+          <div class="timer-digital-display">
+            <div id="timer-time">00:00:00</div>
+          </div>
+        </div>
+
+        <!-- Timer Input Form (Visible when stopped) -->
+        <div id="timer-setup" class="timer-setup">
+          <div class="time-picker-grid">
+            <div class="picker-col">
+              <label>시간</label>
+              <input type="number" id="timer-hr" min="0" max="23" value="0" placeholder="00">
+            </div>
+            <span class="colon">:</span>
+            <div class="picker-col">
+              <label>분</label>
+              <input type="number" id="timer-min" min="0" max="59" value="5" placeholder="00">
+            </div>
+            <span class="colon">:</span>
+            <div class="picker-col">
+              <label>초</label>
+              <input type="number" id="timer-sec" min="0" max="59" value="0" placeholder="00">
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button id="timer-reset-btn" class="btn secondary-btn" disabled>초기화</button>
+          <button id="timer-start-btn" class="btn primary-btn">시작</button>
+        </div>
+      </section>
+
+      <!-- 3. Stopwatch Screen -->
+      <section id="screen-stopwatch" class="screen">
+        <div class="stopwatch-display-wrapper">
+          <div class="stopwatch-digital-display">
+            <span id="sw-main-time">00:00.00</span>
+            <span id="sw-ms-time">00</span>
+          </div>
+        </div>
+
+        <div class="stopwatch-controls">
+          <button id="sw-lap-btn" class="btn secondary-btn" disabled>랩타임</button>
+          <button id="sw-start-btn" class="btn primary-btn">시작</button>
+        </div>
+
+        <!-- Lap Times List -->
+        <div class="lap-container">
+          <div class="lap-header">
+            <span>랩</span>
+            <span>랩 타임</span>
+            <span>전체 시간</span>
+          </div>
+          <div id="lap-list" class="lap-list">
+            <!-- Laps dynamically injected here -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="screen-alarms">
+        <i data-lucide="alarm-clock"></i>
+        <span>알람</span>
+      </button>
+      <button class="nav-item" data-target="screen-timer">
+        <i data-lucide="hourglass"></i>
+        <span>타이머</span>
+      </button>
+      <button class="nav-item" data-target="screen-stopwatch">
+        <i data-lucide="timer"></i>
+        <span>스톱워치</span>
+      </button>
+    </nav>
+
+    <!-- Alarm Create/Edit Modal -->
+    <div id="alarm-modal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title">새 알람 추가</h3>
+          <button id="close-modal-btn" class="icon-btn">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <form id="alarm-form">
+          <input type="hidden" id="edit-alarm-id">
+          
+          <div class="modal-body">
+            <!-- Time Input Area -->
+            <div class="time-input-group">
+              <input type="number" id="alarm-hr" min="0" max="23" placeholder="12" required>
+              <span class="colon">:</span>
+              <input type="number" id="alarm-min" min="0" max="59" placeholder="00" required>
+              <div class="ampm-toggle">
+                <button type="button" id="ampm-btn" class="ampm-btn">오전</button>
+              </div>
+            </div>
+
+            <!-- Label / Memo Input -->
+            <div class="input-field">
+              <label for="alarm-label"><i data-lucide="tag"></i> 알람 이름</label>
+              <input type="text" id="alarm-label" placeholder="알람 메모 입력 (예: 기상!)">
+            </div>
+
+            <!-- Repeat Days Selector -->
+            <div class="input-field">
+              <label><i data-lucide="calendar-range"></i> 반복 요일</label>
+              <div class="days-selector">
+                <button type="button" class="day-btn" data-day="0">일</button>
+                <button type="button" class="day-btn" data-day="1">월</button>
+                <button type="button" class="day-btn" data-day="2">화</button>
+                <button type="button" class="day-btn" data-day="3">수</button>
+                <button type="button" class="day-btn" data-day="4">목</button>
+                <button type="button" class="day-btn" data-day="5">금</button>
+                <button type="button" class="day-btn" data-day="6">토</button>
+              </div>
+            </div>
+
+            <!-- Sound Selector -->
+            <div class="input-field">
+              <label for="alarm-sound"><i data-lucide="music"></i> 알람음</label>
+              <div class="custom-select-wrapper">
+                <select id="alarm-sound">
+                  <option value="classic">클래식 전자 알람 (Beep)</option>
+                  <option value="digital">SF 네온 신스 (Sci-Fi)</option>
+                  <option value="ambient">감미로운 아침 (Chime)</option>
+                  <option value="alarm-clock">우렁찬 기상 벨 (Heavy)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Snooze Interval Option -->
+            <div class="input-field">
+              <label for="alarm-snooze"><i data-lucide="repeat"></i> 다시 울림 (스누즈)</label>
+              <select id="alarm-snooze">
+                <option value="0">사용 안 함</option>
+                <option value="5" selected>5분 뒤</option>
+                <option value="10">10분 뒤</option>
+                <option value="15">15분 뒤</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancel-modal-btn" class="btn secondary-btn">취소</button>
+            <button type="submit" class="btn primary-btn">저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Alarm Trigger Alert Overlay -->
+    <div id="trigger-overlay" class="trigger-overlay">
+      <div class="trigger-card">
+        <div class="trigger-icon-pulse">
+          <i data-lucide="alarm-clock"></i>
+        </div>
+        <h2 id="trigger-label">알람!</h2>
+        <div id="trigger-time" class="trigger-time">00:00</div>
+        <p class="trigger-date" id="trigger-date-str">목요일, 5월 28일</p>
+        <div class="trigger-actions">
+          <button id="trigger-snooze-btn" class="btn secondary-btn">
+            <i data-lucide="snooze"></i> 스누즈 (<span id="trigger-snooze-min">5</span>분)
+          </button>
+          <button id="trigger-dismiss-btn" class="btn primary-btn">
+            <i data-lucide="bell-off"></i> 알람 끄기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
